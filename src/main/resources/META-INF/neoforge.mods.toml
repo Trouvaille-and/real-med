@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="real_med"
+version="0.1.0"
+displayName="REAL · 医疗与伤病"
+description="创伤、出血、骨折及康复"
+[[dependencies.real_med]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.real_med]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "real_med:block/medical_bed"
+    }
+  }
+}

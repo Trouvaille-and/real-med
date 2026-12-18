@@ -1,0 +1,40 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = '0.1.0'
+group = 'real.med'
+base.archivesName = 'real-med'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.named('jar', Jar) {
+    from('README.md')
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+neoForge {
+    version = '21.1.268'
+    addModdingDependenciesTo(sourceSets.test)
+
+    runs {
+        client { client() }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'real_med'
+        }
+    }
+    mods {
+        real_med { sourceSet sourceSets.main }
+    }
+}
+
+
+def medModelTest = tasks.register('medModelTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.real.med.MedModelTest'
+}
+tasks.named('test', Test) {
+    dependsOn medModelTest
+    failOnNoDiscoveredTests = false
+}
