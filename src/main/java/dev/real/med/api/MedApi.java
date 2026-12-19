@@ -16,7 +16,7 @@ public final class MedApi {
     public static double bloodLoss(Player player) { return state(player).bloodLoss(); }
     public static boolean isInfected(Player player) { return wounds(player).stream().anyMatch(Wound::infected); }
     public static double feverK(Player player) { return MedService.feverK(player); }
-    public static double coreTemperatureK(Player player) { return state(player).coreK(); }
+    public static double coreTemperatureK(Player player) { return MedService.coreTemperatureK(player); }
     public static void addWound(Player player,WoundType type,double severity,BodyPart part) {
         MedService.addWound(player,type,severity,part);
     }
@@ -36,6 +36,13 @@ public final class MedApi {
 
     @FunctionalInterface
     public interface FluidLossListener { void onFluidLoss(ServerPlayer player,double liters); }
+
+    public interface BodyBridge {
+        double temperatureK(ServerPlayer player);
+        void warm(ServerPlayer player,double deltaK);
+    }
+
+    public static void setBodyBridge(BodyBridge bridge) { MedService.body = bridge; }
 
     public static void setEnvironmentProvider(EnvironmentProvider provider) { MedService.environment = provider; }
     public static void setFluidLossListener(FluidLossListener listener) { MedService.fluidLoss = listener; }

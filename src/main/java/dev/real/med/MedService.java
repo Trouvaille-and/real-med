@@ -30,6 +30,7 @@ public final class MedService {
     private static final BodyPart[] PARTS = BodyPart.values();
     private static final Set<Item> RAW = Set.of(Items.BEEF,Items.PORKCHOP,Items.CHICKEN,Items.MUTTON,Items.RABBIT,Items.COD,Items.SALMON,Items.ROTTEN_FLESH);
     public static volatile MedApi.EnvironmentProvider environment;
+    public static volatile MedApi.BodyBridge body;
     public static volatile MedApi.FluidLossListener fluidLoss;
     public static volatile Predicate<ItemStack> foodRisk;
 
@@ -37,6 +38,14 @@ public final class MedService {
 
     public static MedState state(Player player) { return player.getData(RealMed.STATE.get()); }
     public static double feverK(Player player) { return MedModel.feverK(state(player)); }
+    public static double coreTemperatureK(Player player) {
+        var bridge = body;
+        if (bridge != null && player instanceof ServerPlayer server) {
+            double kelvin = bridge.temperatureK(server);
+            if (Double.isFinite(kelvin)) return kelvin;
+        }
+        return state(player).coreK();
+    }
 
     private static void update(ServerPlayer player,MedState old,MedState next) {
         if (!old.equals(next)) player.setData(RealMed.STATE.get(),next);
@@ -44,6 +53,13 @@ public final class MedService {
 
     public static boolean treat(ServerPlayer player,Treatment treatment) {
         if (!player.isAlive() || player.isSpectator()) return false;
+        var bridge = body;
+        if (treatment == Treatment.WARM_DRINK && bridge != null) {
+            double core = bridge.temperatureK(player);
+            if (!Double.isFinite(core) || core >= MedState.NORMAL_CORE_K-0.1) return false;
+            bridge.warm(player,Math.min(0.8,MedState.NORMAL_CORE_K-core));
+            return true;
+        }
         var old = state(player);
         var next = MedModel.treat(old,treatment);
         if (old.equals(next)) return false;
@@ -116,6 +132,10 @@ public final class MedService {
         var conditions = conditions(player);
         var next = MedModel.step(old,player.serverLevel().getGameTime(),conditions.humidity(),
                 conditions.ambientK(),resting(player));
+        if (body != null) {
+            double core = Math.clamp(coreTemperatureK(player),MedState.MIN_CORE_K,MedState.MAX_CORE_K);
+            next = new MedState(next.wounds(),next.bloodLoss(),next.toxin(),core);
+        }
         update(player,old,next);
         adjustMovement(player,next);
         if (next.wounds().stream().anyMatch(wound -> wound.infected()) && old.wounds().stream().noneMatch(wound -> wound.infected())) {
@@ -135,7 +155,7 @@ public final class MedService {
             if (listener != null) listener.onFluidLoss(player,0.075*state.toxin());
             else player.causeFoodExhaustion((float)(0.6*state.toxin()));
         }
-        if (state.bloodLoss() >= 0.4 || state.toxin() >= 0.7 || state.coreK() <= 307.15 || MedModel.feverK(state)>=1) {
+        if (state.bloodLoss() >= 0.4 || state.toxin() >= 0.7 || body == null && state.coreK() <= 307.15 || MedModel.feverK(state)>=1) {
             player.hurt(player.damageSources().generic(),1);
         }
     }

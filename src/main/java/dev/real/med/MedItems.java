@@ -63,7 +63,7 @@ final class MedItems {
     static void inspect(ServerPlayer player) {
         var state = MedService.state(player);
         player.displayClientMessage(Component.translatable("real_med.status",state.wounds().size(),
-                number(state.bloodLoss()*100), number(state.coreK()-273.15),number(MedService.feverK(player)),
+                number(state.bloodLoss()*100), number(MedService.coreTemperatureK(player)-273.15),number(MedService.feverK(player)),
                 number(state.toxin()*100)),true);
     }
 

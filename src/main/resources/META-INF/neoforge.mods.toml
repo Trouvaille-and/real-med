@@ -5,6 +5,7 @@ license="All Rights Reserved"
 modId="real_med"
 version="0.1.0"
 displayName="REAL · 医疗与伤病"
+logoFile="real-icon.png"
 description="创伤、出血、骨折及康复"
 [[dependencies.real_med]]
 modId="neoforge"
